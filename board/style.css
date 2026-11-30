@@ -1,0 +1,62 @@
+body {
+    background-color: rgb(118, 165, 138);
+    height: 100vh;
+    width: 100%;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.row {
+    display: flex;
+}
+
+button {
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.black {
+    height: 90px;
+    width: 90px;
+    background-color: #000;
+}
+
+.white {
+    height: 90px;
+    width: 90px;
+    background-color: #fff;
+}
+
+.selected {
+    background-color: #8fbc8f;
+}
+
+p {
+    height: 90px;
+    width: 90px;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 64px;
+}
+
+.black-piece {
+    color: #000;
+    text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+}
+
+.white-piece {
+    color: #fff;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
