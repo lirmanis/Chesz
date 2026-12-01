@@ -1,4 +1,5 @@
 const squares = document.querySelectorAll("button");
+let Turn = "white";
 
 let isSelected = 0;
 let selectedSquare = null;
@@ -18,6 +19,10 @@ function Selector(square) {
             return;
         }
 
+        if (!elem.classList.contains(Turn + "-piece")) {
+            return;
+        }
+
         selectedSquare = square;
         PieceType(square);
         isSelected = 1;
@@ -33,20 +38,35 @@ function Selector(square) {
         }
 
         const piece = selectedSquare.querySelector("p");
+        const targetPiece = square.querySelector("p");
+
+        if (targetPiece !== null && targetPiece.classList.contains(Turn + "-piece")) {
+            return;
+        }
+
+        if (targetPiece !== null) {
+            targetPiece.remove();
+        }
+
         square.appendChild(piece);
 
         selectedSquare.style.backgroundColor = "";
         selectedSquare = null;
         isSelected = 0;
+
+        if (Turn == "white") {
+            Turn = "black";
+        }
+        else {
+            Turn = "white";
+        }
+
     }
 }
 
 function PieceType(square) {
 
     if (isSelected == 0) {
-        square.style.backgroundColor = '#8bbc8f';
+        square.style.backgroundColor = '#739EBF';
     }
 }
-
-working = true;
-bugs =0
