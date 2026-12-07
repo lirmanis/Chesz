@@ -1,6 +1,8 @@
 const squares = document.querySelectorAll("button");
 const board = Array.from(squares);
 const BoardSize = 8;
+let winnerDisplay = document.getElementById("WinnerText");
+let winnerBackground = document.querySelector(".winner");
 
 let Turn = "white";
 let isSelected = 0;
@@ -364,6 +366,18 @@ function UpdateGameState() {
 
     if (!canMove) {
         gameOver = true;
+
+        if (check) {
+            const winner = Opponent(Turn);
+            winnerDisplay.innerHTML = `${winner} wins`;
+        } else {
+            winnerDisplay.innerHTML = "Stalemate";
+        }
+
+        if (winnerBackground) {
+            winnerBackground.style.backgroundColor = 'blue';
+            winnerBackground.style.visibility = 'visible';
+        }
     }
 
     ClearSelection();
