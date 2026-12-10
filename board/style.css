@@ -17,20 +17,72 @@ body {
 
 .winner {
     display: flex;
-    height: 35vh;
-    width: 80%;
-    z-index: 1;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 24px;
     position: absolute;
-    left: 10%;
-    bottom: 33%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 40px 109px;
+    z-index: 1;
     visibility: hidden;
+    text-align: center;
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.winner.show {
+    visibility: visible;
+    animation: winner-pop 0.4s ease-out;
+}
+
+@keyframes winner-pop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
 }
 
 #WinnerText {
+    height: auto;
+    width: auto;
+    flex-direction: column;
+    gap: 8px;
+    color: #fff;
     font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
-    font-size: 100px;
+}
+
+.winner-title {
+    font-size: 64px;
+    font-weight: bold;
+}
+
+.winner-subtitle {
+    font-size: 22px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #a9c98b;
+}
+
+.play-again {
+    padding: 12px 32px;
+    border-radius: 8px;
+    background-color: #a9c98b;
+    color: #141821;
+    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+}
+
+.play-again:hover {
+    background-color: #bfe0a0;
 }
 
 .row {
@@ -78,4 +130,20 @@ p {
 .white-piece {
     color: #fff;
     text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+
+/* CHEATS */
+.gun {
+    font-size: 52px;
+    text-shadow: none;
+}
+
+.white-piece.gun {
+    transform: rotate(90deg);
+    filter: brightness(0) invert(1) drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+}
+
+.black-piece.gun {
+    transform: rotate(-90deg);
+    filter: brightness(0) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
 }

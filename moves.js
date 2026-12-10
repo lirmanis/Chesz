@@ -18,6 +18,8 @@ const BishopP = 2;
 const RookP = 3;
 const QueenP = 4;
 const KingP = 5;
+const GunP = 3;
+const GunRange = 2;
 
 const PieceValue = {
     pawn: PawnP,
@@ -25,7 +27,8 @@ const PieceValue = {
     bishop: BishopP,
     rook: RookP,
     queen: QueenP,
-    king: KingP
+    king: KingP,
+    gun: GunP
 };
 
 const SelectedColor = "#739EBF";
@@ -126,6 +129,30 @@ function IsEnemy(square, color) {
     return occupant !== null && ColorOf(occupant) !== color;
 }
 
+function IsPawnLike(piece) {
+    return piece.id === "pawn" || piece.id === "gun";
+}
+
+function GunReach(row, col, color) {
+    const reach = [];
+    const direction = PawnTrack.direction[color];
+
+    for (let d = 1; d <= GunRange; d++) {
+        const target = SquareAt(row + d * direction, col);
+        if (target !== null) {
+            reach.push(target);
+        }
+    }
+
+    return reach;
+}
+
+function GunMoves(row, col, color) {
+    return GunReach(row, col, color).filter(function(target) {
+        return IsEmpty(target) || IsEnemy(target, color);
+    });
+}
+
 function PawnMoves(row, col, color) {
     const moves = [];
     const direction = PawnTrack.direction[color];
@@ -197,12 +224,15 @@ function IsAttacked(square, byColor) {
 
         const [row, col] = Position(origin);
 
-        if (piece.id === "pawn") {
+        if (IsPawnLike(piece)) {
             const direction = PawnTrack.direction[byColor];
             for (const offset of PawnTrack.captureColumns) {
                 if (SquareAt(row + PawnTrack.forward * direction, col + offset) === square) {
                     return true;
                 }
+            }
+            if (piece.id === "gun" && GunReach(row, col, byColor).includes(square)) {
+                return true;
             }
         }
         else if (TrackMoves(row, col, byColor, Tracks[piece.id]).includes(square)) {
@@ -273,8 +303,9 @@ function GetMoves(square) {
     const color = ColorOf(piece);
     const [row, col] = Position(square);
 
-    if (piece.id === "pawn") {
-        return PawnMoves(row, col, color);
+    if (IsPawnLike(piece)) {
+        const moves = PawnMoves(row, col, color);
+        return piece.id === "gun" ? Array.from(new Set(moves.concat(GunMoves(row, col, color)))) : moves;
     }
 
     const moves = TrackMoves(row, col, color, Tracks[piece.id]);
@@ -293,7 +324,7 @@ function LeavesKingInCheck(from, to) {
 
     let victim = null;
     let victimSquare = null;
-    if (piece.id === "pawn" && targetPiece === null && enPassant !== null && to === enPassant.square) {
+    if (IsPawnLike(piece) && targetPiece === null && enPassant !== null && to === enPassant.square) {
         victimSquare = enPassant.pawnSquare;
         victim = PieceOn(victimSquare);
     }
@@ -367,16 +398,30 @@ function UpdateGameState() {
     if (!canMove) {
         gameOver = true;
 
+        let title;
+        let subtitle;
+
         if (check) {
             const winner = Opponent(Turn);
-            winnerDisplay.innerHTML = `${winner} wins`;
+            title = winner.charAt(0).toUpperCase() + winner.slice(1) + " wins";
+            subtitle = "Checkmate";
         } else {
-            winnerDisplay.innerHTML = "Stalemate";
+            title = "Draw";
+            subtitle = "Stalemate";
         }
 
+        winnerDisplay.innerHTML = `<span class="winner-title">${title}</span><span class="winner-subtitle">${subtitle}</span>`;
+
         if (winnerBackground) {
-            winnerBackground.style.backgroundColor = 'blue';
-            winnerBackground.style.visibility = 'visible';
+            const again = document.createElement("div");
+            again.className = "play-again";
+            again.textContent = "Play again";
+            again.addEventListener("click", function() {
+                location.reload();
+            });
+            winnerBackground.appendChild(again);
+
+            winnerBackground.classList.add("show");
         }
     }
 
@@ -384,6 +429,9 @@ function UpdateGameState() {
 }
 
 function PawnTakesHigher(pawn, target, square) {
+    pawn.id = "gun";
+    pawn.classList.add("gun");
+    pawn.textContent = "🔫";
 }
 
 function MoveCastleRook(row, kingFromCol, kingToCol, color) {
@@ -413,7 +461,7 @@ function MovePiece(from, to) {
     const [fromRow, fromCol] = Position(from);
     const [toRow, toCol] = Position(to);
 
-    const capturedEnPassant = piece.id === "pawn" && targetPiece === null && enPassant !== null && to === enPassant.square;
+    const capturedEnPassant = IsPawnLike(piece) && targetPiece === null && enPassant !== null && to === enPassant.square;
     const passedPawnSquare = enPassant !== null ? enPassant.pawnSquare : null;
     enPassant = null;
 
